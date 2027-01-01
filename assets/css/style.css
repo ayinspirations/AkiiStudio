@@ -892,6 +892,9 @@ body.menu-open { overflow: hidden; }
 .r {
   opacity: 0;
   transform: translate3d(0, 44px, 0);
+  /* a permanent layer: creating and dropping it around each rise made
+     iPhones redraw the text right after it arrived (it looked reloaded) */
+  will-change: opacity, transform;
   transition: opacity .5s ease, transform .5s ease,
               padding .6s var(--ease), background-color .6s var(--ease);
 }
@@ -1213,4 +1216,42 @@ a.mosaic__tile.r.is-in:hover img { transform: scale(1.04); transition: transform
 .reel-slot:not(.is-ready) { display: none; }
 @media (max-width: 760px) {
   .reel-slot { aspect-ratio: 1 / 1; max-height: none; }
+}
+
+/* ---------- Subpages: rise into view (pages.js) ----------
+   Hidden from the first paint when JS runs (html.pg, set in the <head> of every subpage), so
+   nothing shows, drops away and comes back. Same list as pages.js. */
+.pg .phero .eyebrow:not(.is-in),
+.pg .phero h1:not(.is-in),
+.pg .phero__lead:not(.is-in),
+.pg .phero__ctas:not(.is-in),
+.pg .phero__media:not(.is-in),
+.pg .psec__head > *:not(.is-in),
+.pg .psec > h2:not(.is-in),
+.pg .tile:not(.is-in),
+.pg .steps li:not(.is-in),
+.pg .checks li:not(.is-in),
+.pg .card:not(.is-in),
+.pg .statement p:not(.is-in),
+.pg .faq__item:not(.is-in),
+.pg .cta__inner:not(.is-in),
+.pg .study__media:not(.is-in),
+.pg .study__head > *:not(.is-in),
+.pg .facts:not(.is-in),
+.pg .prose-body > *:not(.is-in),
+.pg .article__head > *:not(.is-in),
+.pg .toc:not(.is-in),
+.pg .author:not(.is-in),
+.pg .legal > *:not(.is-in) {
+  opacity: 0; transform: translate3d(0, 40px, 0);
+}
+.rv { opacity: 0; transform: translate3d(0, 40px, 0); will-change: opacity, transform; backface-visibility: hidden; }
+.rv.is-in {
+  opacity: 1; transform: translate3d(0, 0, 0);
+  transition: opacity .9s cubic-bezier(0.25, 0.1, 0.25, 1) var(--rd, 0s), transform 1.2s cubic-bezier(0.16, 1, 0.3, 1) var(--rd, 0s);
+}
+/* a hover lift must not take over the rise */
+a.card.rv:not(.rv-done) { transition: opacity .9s cubic-bezier(0.25, 0.1, 0.25, 1) var(--rd, 0s), transform 1.2s cubic-bezier(0.16, 1, 0.3, 1) var(--rd, 0s); }
+@media (prefers-reduced-motion: reduce) {
+  .rv { opacity: 1; transform: none; }
 }

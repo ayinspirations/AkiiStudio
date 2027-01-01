@@ -243,7 +243,9 @@
     };
     const firstStop = (panelIndex) => stops.findIndex((st) => st.panel === panelIndex);
 
+    let lastAnim = null;
     const apply = (y) => {
+      if (lastAnim && !animating) { lastAnim.cancel(); lastAnim = null; }
       current = y;
       stage.style.transform = 'translate3d(0,' + -y + 'px,0)';
     };
@@ -276,9 +278,14 @@
         if (p < 1) requestAnimationFrame(follow);
       };
       requestAnimationFrame(follow);
+      if (lastAnim) lastAnim.cancel();
+      lastAnim = anim;
       anim.onfinish = () => {
-        apply(dest);
-        anim.cancel();
+        /* the finished animation stays in place (fill: forwards) until the
+           next glide: swapping it for a plain transform made iPhones redraw
+           the whole page once more right after landing */
+        current = dest;
+        stage.style.transform = 'translate3d(0,' + -dest + 'px,0)';
         animating = false;
         landedAt = performance.now();
         landed();

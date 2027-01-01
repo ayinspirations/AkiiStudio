@@ -81,6 +81,7 @@ def head(title, desc, path, ld, og_img="assets/img/og-image.jpg", robots="index,
 <meta name="twitter:image" content="{SITE}/{og_img}">
 <meta name="geo.region" content="DE-BW">
 <meta name="geo.placename" content="Leonberg">
+<script>document.documentElement.classList.add('pg');setTimeout(function(){{if(!document.querySelector('.rv,.is-in'))document.documentElement.classList.remove('pg')}},4000)</script>
 <link rel="stylesheet" href="/assets/css/style.css">
 <link rel="stylesheet" href="/assets/css/pages.css">
 {extra}<script type="application/ld+json">
