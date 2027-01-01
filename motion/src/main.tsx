@@ -34,16 +34,14 @@ document.querySelectorAll<HTMLElement>('[data-remotion="haltung"]').forEach((el)
     />,
   )
 
-  // The reel runs only while its panel is on screen: it starts once the
-  // panel has arrived and stops as soon as a glide elsewhere begins.
-  // Rendering it during a glide cost the phone the frames the glide needed.
+  // The reel runs only for its own panel: it starts as the glide towards
+  // it begins (already turning while it slides in) and stops as soon as a
+  // glide elsewhere begins.
   if (reduced) return
   const panels = [...document.querySelectorAll('[data-panel]')]
   const own = panels.indexOf(el.closest('[data-panel]') as Element)
   document.addEventListener('panel-target', (e) => {
-    if ((e as CustomEvent<number>).detail !== own) player.current?.pause()
-  })
-  document.addEventListener('panel-landed', (e) => {
     if ((e as CustomEvent<number>).detail === own) player.current?.play()
+    else player.current?.pause()
   })
 })

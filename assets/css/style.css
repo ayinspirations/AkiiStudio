@@ -895,14 +895,14 @@ body.menu-open { overflow: hidden; }
 :root { --ease-rise: cubic-bezier(0.16, 1, 0.3, 1); }
 .r {
   opacity: 0;
-  transform: translate3d(0, 44px, 0);
+  transform: translate3d(0, 32px, 0);
   transition: opacity .5s ease, transform .5s ease,
               padding .6s var(--ease), background-color .6s var(--ease);
 }
 .r.is-in {
   opacity: 1;
   transform: none;
-  transition: opacity 1s ease var(--rd, 0s), transform 1.25s var(--ease-rise) var(--rd, 0s),
+  transition: opacity .7s ease var(--rd, 0s), transform .9s var(--ease-rise) var(--rd, 0s),
               padding .6s var(--ease), background-color .6s var(--ease);
 }
 .r.r-reset { transition: none; }
@@ -913,7 +913,7 @@ body.menu-open { overflow: hidden; }
 .js .hero__media img.is-loaded { opacity: 1; }
 .js .hero__word:not(.is-in), .js .hero__sup:not(.is-in),
 .js .hero__kicker:not(.is-in), .js .cue:not(.is-in) {
-  opacity: 0; transform: translate3d(0, 44px, 0);
+  opacity: 0; transform: translate3d(0, 32px, 0);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1129,17 +1129,24 @@ a.mosaic__tile.r.is-in:hover img { transform: scale(1.04); transition: transform
   --tile: min(24vw, calc((calc(100 * var(--vh, 1svh)) - 360px) / 3 * 1.6));
   --gap: clamp(10px, 0.9vw, 16px);
   width: 100vw; margin-left: calc(50% - 50vw);
-  /* clipped sideways only: the tiles' shadows may run out above and below,
-     otherwise the band's lower edge shows as a hard line through them */
-  position: relative; overflow: hidden;
-  padding-block: 48px;
+  /* Closed box: the endlessly moving rows never paint outside the band, so
+     the browser only ever recomposes the band itself, never the page around
+     it (letting it overflow made the whole page stutter and redraw). */
+  position: relative; overflow: hidden; padding-block: 48px;
+  contain: paint;
 }
-@supports (overflow: clip) { .marquee { overflow: visible; overflow-x: clip; } }
+/* the lower edge cuts through the tiles' shadows: fade it out in the page
+   colour, like the left and right edges */
+.marquee__fade {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 44px; z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(0deg, var(--cream), rgba(247, 243, 237, 0));
+}
 /* soft edges: two plain gradients laid over the band in the page colour.
    (A CSS mask here would make the browser repaint the whole moving band on
    every frame, which shows as tiles flashing on phones.) */
 .marquee::before, .marquee::after {
-  content: ""; position: absolute; top: 0; bottom: -60px; z-index: 2; width: 10%;
+  content: ""; position: absolute; top: 0; bottom: 0; z-index: 2; width: 10%;
   pointer-events: none;
 }
 .marquee::before { left: 0; background: linear-gradient(90deg, var(--cream), rgba(247, 243, 237, 0)); }
@@ -1255,4 +1262,13 @@ a.mosaic__tile.r.is-in:hover img { transform: scale(1.04); transition: transform
 a.card.rv:not(.rv-done) { transition: opacity .9s cubic-bezier(0.25, 0.1, 0.25, 1) var(--rd, 0s), transform 1.2s cubic-bezier(0.16, 1, 0.3, 1) var(--rd, 0s); }
 @media (prefers-reduced-motion: reduce) {
   .rv { opacity: 1; transform: none; }
+}
+
+/* ---------- Panels with folding content stay put ----------
+   Centred content re-centred itself whenever an item opened, so the heading
+   jumped up. These panels sit at a fixed top instead: opening an item only
+   pushes what is below it. Phones fold the studio values too. */
+#leistungen, #faq { align-content: start; padding-top: clamp(96px, 15vh, 170px); }
+@media (max-width: 760px) {
+  #leistungen, #faq, #studio { align-content: start; padding-top: clamp(84px, 12vh, 110px); }
 }

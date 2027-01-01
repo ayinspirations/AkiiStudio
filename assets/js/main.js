@@ -90,7 +90,7 @@
     const els = [...panel.querySelectorAll(REVEAL)];
     els.forEach((el, k) => {
       el.classList.add('r');
-      el.style.setProperty('--rd', (Math.min(k, 11) * 0.07).toFixed(3) + 's');
+      el.style.setProperty('--rd', (Math.min(k, 6) * 0.035).toFixed(3) + 's');
     });
     return els;
   });
@@ -130,12 +130,11 @@
       requestAnimationFrame(() => showHero(120));
     }
     /* paged: start as the incoming panel settles, finish just after landing */
-    let showTimer = null;
-    document.addEventListener('panel-target', (e) => {
-      clearTimeout(showTimer);
-      const i = e.detail;
-      showTimer = setTimeout(() => showPanel(i), 380);
-    });
+    /* The rise starts with the glide and is over before the panel stops
+       (at most 0.21 s stagger + 0.9 s rise < 1.15 s glide): when a section
+       arrives, everything in it is already in place. Before, the lower
+       items were still rising after the stop, which read as a reload. */
+    document.addEventListener('panel-target', (e) => showPanel(e.detail));
     document.addEventListener('panel-landed', (e) => {
       const i = e.detail;
       showPanel(i);
@@ -438,17 +437,25 @@
     /* Accordions (FAQ, services, values) change panel heights — re-measure
        so the stops stay right, staying on the panel you are looking at. */
     if ('ResizeObserver' in window) {
+      /* at most once per frame while an accordion folds, and the stage is
+         only moved if its stop really changed: opening an item must not
+         nudge the page */
+      let roQueued = false;
       new ResizeObserver(() => {
-        if (animating) return;
-        const panel = stops[index] ? stops[index].panel : 0;
-        measure();
-        let best = firstStop(panel), d = Infinity;
-        stops.forEach((st, k) => {
-          if (st.panel === panel && Math.abs(st.y - current) < d) { d = Math.abs(st.y - current); best = k; }
+        if (animating || roQueued) return;
+        roQueued = true;
+        requestAnimationFrame(() => {
+          roQueued = false;
+          if (animating) return;
+          const panel = stops[index] ? stops[index].panel : 0;
+          measure();
+          let best = firstStop(panel), d = Infinity;
+          stops.forEach((st, k) => {
+            if (st.panel === panel && Math.abs(st.y - current) < d) { d = Math.abs(st.y - current); best = k; }
+          });
+          index = Math.max(0, best);
+          if (Math.abs(stops[index].y - current) > 0.5) { apply(stops[index].y); sync(); }
         });
-        index = Math.max(0, best);
-        apply(stops[index].y);
-        sync();
       }).observe(stage);
     }
 
