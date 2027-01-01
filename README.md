@@ -221,15 +221,15 @@ Fließtext-Stack zurück, der Hero rendert also, nur nicht in der Wunschschrift.
 jede Sektion hat eine Überschrift (h1/h2). Direktaufruf wie `/#kontakt` öffnet die Sektion, beim Scrollen
 folgt die Adresszeile der aktuellen Sektion.
 
-## Arbeiten-Mosaik
+## Unsere Projekte (Laufband)
 
-Die Sektion `#arbeiten` zeigt 12 gleich große Screens (16:10, aufgenommen bei 1440×900) von 7 Projekten im 4×3-Raster,
-hell und dunkel im Wechsel. Beim Erscheinen blenden die Kacheln nacheinander ein, das Bild
-zoomt leicht zurück; Projektname beim Hovern (auf Touch-Geräten klein sichtbar).
+Die Sektion `#arbeiten` („Unsere Projekte") zeigt auf allen Geräten ein Laufband: drei leicht geneigte Reihen mit Screens
+aus 7 Projekten, die gegenläufig durchgleiten, ohne Text und ohne Links. Beim Erscheinen zoomen die Kacheln nacheinander herein.
 
-- Bilder: `assets/img/mosaic/<projekt>-<ausschnitt>.webp`, 1000×625
-- Handy: statt des Rasters ein Laufband (`.marquee`) – drei Reihen, gegenläufig, leicht geneigt, ohne Text; Reihen direkt in `index.html`
-- Projekte, die noch auf Vercel laufen, sind nicht verlinkt und zeigen beim Hovern nur „In Arbeit“ (`mosaic__tile--wip`)
+- Bilder: `assets/img/mosaic/<projekt>-<ausschnitt>.webp`, 1000×625 (aufgenommen bei 1440×900)
+- Reihen in `index.html`: jede Reihe enthält ihre 6 Screens zweimal; jede Kachel trägt ihren Abstand als `margin-right`,
+  dadurch ist die Verschiebung um -50 % genau eine Runde – die Schleife hat keinen sichtbaren Sprung
+- Neigung: `.marquee__wall { transform: rotate(-4deg) … }` in `style.css` (für gerade: `transform: none`)
 
 ## Ratgeber, Über uns, 404
 
