@@ -8,12 +8,12 @@ import { AbsoluteFill, Easing, interpolate, useCurrentFrame, useVideoConfig } fr
 export const TERMS = ['Gutes Design', 'Zuhören', 'Verstehen', 'Maßgeschneidert', 'Wirkung']
 
 export const FPS = 30
-export const HOLD = 30 // frames a term rests in the window (1 s)
-const SPIN = 30 // frames of one spin, slowing to a stop (1 s): a new term every 2 s
+export const HOLD = 15 // frames a term rests in the window (0.5 s)
+const SPIN = 45 // frames of one spin, slowing to a stop (1.5 s): a new term every 2 s
 const N = TERMS.length
 
-// A long, fixed "random" run of spins. Each spin rolls the reel on by
-// 2 or 3 items, so the new term is never one of the
+// A long, fixed "random" run of spins. Each spin passes one full turn and
+// then lands 2 or 3 items further on (7 or 8 items in all), so the new term is never one of the
 // two neighbours already visible above and below the window. The offsets
 // add up to whole turns, so after the run the reel shows the same term
 // again; the run is long (about 3 min), so the loop point almost never shows.
@@ -24,7 +24,7 @@ const OFFSETS: number[] = (() => {
   const k = Array.from({ length: STEPS }, () => (rnd() < 0.5 ? 2 : 3))
   let sum = k.reduce((a, b) => a + b, 0)
   for (let i = 0; sum % N !== 0; i++) if (k[i] === 2) { k[i] = 3; sum++ }
-  return k
+  return k.map((x) => N + x)
 })()
 // reel position at the start of each step, and the frame each step starts
 const POS: number[] = [0]
