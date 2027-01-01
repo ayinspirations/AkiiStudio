@@ -14,6 +14,7 @@ document.querySelectorAll<HTMLElement>('[data-remotion="haltung"]').forEach((el)
   const size = compact ? { w: 900, h: 900 } : { w: 1600, h: 680 }
   el.classList.add('is-ready')
   const player = createRef<PlayerRef>()
+  const paged = document.documentElement.classList.contains('paged')
   createRoot(el).render(
     <Player
       ref={player}
@@ -24,7 +25,7 @@ document.querySelectorAll<HTMLElement>('[data-remotion="haltung"]').forEach((el)
       compositionWidth={size.w}
       compositionHeight={size.h}
       style={{ width: '100%', height: '100%' }}
-      autoPlay={!reduced && !document.documentElement.classList.contains('paged')}
+      autoPlay={!reduced && !paged}
       loop
       controls={false}
       clickToPlay={false}
@@ -34,10 +35,10 @@ document.querySelectorAll<HTMLElement>('[data-remotion="haltung"]').forEach((el)
     />,
   )
 
-  // The reel runs only for its own panel: it starts as the glide towards
-  // it begins (already turning while it slides in) and stops as soon as a
-  // glide elsewhere begins.
-  if (reduced) return
+  // The reel runs only for its own panel: it starts as the glide towards it
+  // begins (already turning while it slides in) and stops when a glide
+  // elsewhere begins.
+  if (reduced || !paged) return
   const panels = [...document.querySelectorAll('[data-panel]')]
   const own = panels.indexOf(el.closest('[data-panel]') as Element)
   document.addEventListener('panel-target', (e) => {

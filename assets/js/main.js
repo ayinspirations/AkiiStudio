@@ -90,7 +90,7 @@
     const els = [...panel.querySelectorAll(REVEAL)];
     els.forEach((el, k) => {
       el.classList.add('r');
-      el.style.setProperty('--rd', (Math.min(k, 6) * 0.035).toFixed(3) + 's');
+      el.style.setProperty('--rd', (Math.min(k, 11) * 0.07).toFixed(3) + 's');
     });
     return els;
   });
@@ -130,11 +130,12 @@
       requestAnimationFrame(() => showHero(120));
     }
     /* paged: start as the incoming panel settles, finish just after landing */
-    /* The rise starts with the glide and is over before the panel stops
-       (at most 0.21 s stagger + 0.9 s rise < 1.15 s glide): when a section
-       arrives, everything in it is already in place. Before, the lower
-       items were still rising after the stop, which read as a reload. */
-    document.addEventListener('panel-target', (e) => showPanel(e.detail));
+    let showTimer = null;
+    document.addEventListener('panel-target', (e) => {
+      clearTimeout(showTimer);
+      const i = e.detail;
+      showTimer = setTimeout(() => showPanel(i), 380);
+    });
     document.addEventListener('panel-landed', (e) => {
       const i = e.detail;
       showPanel(i);
@@ -196,21 +197,6 @@
     });
   }
 
-  /* ---- Screen height, frozen ----
-     The panels are sized from this value, not from the live viewport.
-     Safari resizes the viewport as its address bar shows and hides; that
-     must not move anything. Only a real change (rotation, a window resized
-     by more than an address bar) updates it. */
-  let frozenW = window.innerWidth, frozenH = window.innerHeight;
-  const setVh = () => document.documentElement.style.setProperty('--vh', (frozenH / 100) + 'px');
-  setVh();
-  const realResize = () => {
-    const w = window.innerWidth, h = window.innerHeight;
-    if (w === frozenW && Math.abs(h - frozenH) < 160) return false;
-    frozenW = w; frozenH = h; setVh();
-    return true;
-  };
-
   /* ---- Paged section scrolling --------------------------------------
      The browser never scrolls: #stage is moved by transform instead.
 
@@ -242,8 +228,7 @@
       t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 
     const measure = () => {
-      const vh = frozenH;
-      cacheGeo();
+      const vh = window.innerHeight;
       stops = [];
       panels.forEach((p, i) => {
         const top = p.offsetTop, end = top + p.offsetHeight;
@@ -272,15 +257,10 @@
       if (!delta) return;
 
       animating = true;
-      /* One transform per frame, nothing else: colours of logo, burger and
-         rail follow by arithmetic from cached geometry (no layout reads),
-         so the phone has the whole frame for the move itself. */
       const t0 = performance.now();
       const step = (now) => {
         const p = Math.min((now - t0) / DURATION, 1);
-        const y = from + delta * easeInOutCubic(p);
-        apply(y);
-        quickSync(y);
+        apply(from + delta * easeInOutCubic(p));
         if (p < 1) {
           requestAnimationFrame(step);
         } else {
@@ -288,36 +268,11 @@
           animating = false;
           landedAt = performance.now();
           landed();
-          sync();
         }
+        sync();
       };
       requestAnimationFrame(step);
     };
-
-    /* tone of the panel at page offset y, from cached geometry */
-    let geo = [];
-    const cacheGeo = () => {
-      const railR = railEl ? railEl.getBoundingClientRect() : null;
-      geo = panels.map((p) => ({
-        top: p.offsetTop, bottom: p.offsetTop + p.offsetHeight,
-        tone: p.classList.contains('hero') ? 'hero' : p.classList.contains('on-dark') ? 'dark' : 'light',
-        id: p.id
-      }));
-      geo.railMid = railR ? (railR.top + railR.bottom) / 2 : window.innerHeight / 2;
-    };
-    const toneAtY = (y) => { const g = geo.find((x) => x.top <= y && x.bottom > y); return g ? g.tone : 'light'; };
-    const quickSync = (y) => {
-      const t = toneAtY(y + 30), r = toneAtY(y + geo.railMid);
-      if (document.body.dataset.tone !== t) document.body.dataset.tone = t;
-      if (document.body.dataset.railTone !== r) document.body.dataset.railTone = r;
-      const mid = y + window.innerHeight / 2;
-      const on = geo.find((x) => x.top <= mid && x.bottom > mid);
-      railLinksPaged.forEach((l) => {
-        const active = !!on && l.getAttribute('href') === '#' + on.id;
-        if (l.classList.contains('is-active') !== active) l.classList.toggle('is-active', active);
-      });
-    };
-    const railLinksPaged = [...document.querySelectorAll('.rail__link')];
 
     const advance = (dir) => {
       if (animating || performance.now() - landedAt < EDGE_HOLD) return;
@@ -426,7 +381,6 @@
     });
 
     window.addEventListener('resize', () => {
-      if (!realResize()) return;         // address bar only: nothing moves
       const panel = stops[index] ? stops[index].panel : 0;
       measure();
       index = Math.max(0, firstStop(panel));
@@ -437,35 +391,22 @@
     /* Accordions (FAQ, services, values) change panel heights — re-measure
        so the stops stay right, staying on the panel you are looking at. */
     if ('ResizeObserver' in window) {
-      /* at most once per frame while an accordion folds, and the stage is
-         only moved if its stop really changed: opening an item must not
-         nudge the page */
-      let roQueued = false;
       new ResizeObserver(() => {
-        if (animating || roQueued) return;
-        roQueued = true;
-        requestAnimationFrame(() => {
-          roQueued = false;
-          if (animating) return;
-          const panel = stops[index] ? stops[index].panel : 0;
-          measure();
-          let best = firstStop(panel), d = Infinity;
-          stops.forEach((st, k) => {
-            if (st.panel === panel && Math.abs(st.y - current) < d) { d = Math.abs(st.y - current); best = k; }
-          });
-          index = Math.max(0, best);
-          if (Math.abs(stops[index].y - current) > 0.5) { apply(stops[index].y); sync(); }
+        if (animating) return;
+        const panel = stops[index] ? stops[index].panel : 0;
+        measure();
+        let best = firstStop(panel), d = Infinity;
+        stops.forEach((st, k) => {
+          if (st.panel === panel && Math.abs(st.y - current) < d) { d = Math.abs(st.y - current); best = k; }
         });
+        index = Math.max(0, best);
+        apply(stops[index].y);
+        sync();
       }).observe(stage);
     }
 
     /* keep the furniture in step with the transform */
     window.__paged = { sync: () => sync() };
-  }
-
-  // without paging (reduced motion) the frozen height still follows real resizes
-  if (!document.documentElement.classList.contains('paged')) {
-    window.addEventListener('resize', realResize, { passive: true });
   }
 
   /* ---- Rail: mark the section you are on ---- */
@@ -541,15 +482,6 @@
       }
     });
   }
-
-  /* ---- Project band: decode its screens ahead of time ----
-     Otherwise the phone decodes them in the first frames of the glide into
-     "Unsere Projekte", which is exactly when a dropped frame shows. */
-  window.addEventListener('load', () => {
-    const imgs = [...document.querySelectorAll('.marquee img')];
-    const go = () => imgs.forEach((img) => img.decode && img.decode().catch(() => {}));
-    'requestIdleCallback' in window ? requestIdleCallback(go, { timeout: 1500 }) : setTimeout(go, 300);
-  });
 
   /* ---- Thank-you: back to an empty form ---- */
   const again = document.getElementById('thanks-again');

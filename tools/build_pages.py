@@ -162,7 +162,15 @@ def faq_ld(faqs, path):
                             "acceptedAnswer": {"@type": "Answer", "text": html.unescape(a)}} for q, a in faqs]}
 
 
+# Placeholder graphics are switched off for now: the site works without
+# pictures, and every tile and card is a plain text tile that rises exactly
+# like the others. Set to True (or pass real images) to bring them back.
+SHOW_PLACEHOLDERS = False
+
+
 def img(name, alt, w=1600, h=1000, lazy=True, cls=""):
+    if not SHOW_PLACEHOLDERS:
+        return ""
     la = ' loading="lazy"' if lazy else ' fetchpriority="high"'
     c = f' class="{cls}"' if cls else ""
     # placeholder graphics carry no information: decorative until real photos arrive
@@ -256,7 +264,7 @@ def tile(t):
         out.append(f'      <span class="tile__big" aria-hidden="true">{t["big"]}</span>')
     if t.get("list"):
         out.append('      <ul class="tile__list">' + "".join(f"<li>{x}</li>" for x in t["list"]) + "</ul>")
-    if t.get("img"):
+    if t.get("img") and img(t["img"], ""):
         out.append(f'      <div class="tile__media">{img(t["img"], t.get("alt", ""))}</div>')
     out.append("    </article>")
     return "\n".join(out)
@@ -278,7 +286,7 @@ def service_page(d):
                "name": html.unescape(d["title"]), "description": html.unescape(d["desc"]),
                "inLanguage": "de-DE", "isPartOf": {"@id": f"{SITE}/#website"},
                "about": {"@id": f"{SITE}{path}#service"},
-               "primaryImageOfPage": f"{SITE}/assets/img/placeholder/{d['hero_img']}.jpg",
+               "primaryImageOfPage": f"{SITE}/assets/img/og-image.jpg",
                "dateModified": TODAY}
     website_ld = {"@type": "WebSite", "@id": f"{SITE}/#website", "url": f"{SITE}/", "name": "akii studio",
                   "inLanguage": "de-DE", "publisher": {"@id": ORG["@id"]}}
