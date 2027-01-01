@@ -184,9 +184,6 @@ Fließtext-Stack zurück, der Hero rendert also, nur nicht in der Wunschschrift.
 
 ## Was noch angeschlossen werden muss
 
-- **Kontaktformular** — öffnet aktuell das Mailprogramm mit vorausgefüllter Nachricht
-  (`mailto:`), es gibt bewusst keine erfundene Erfolgsmeldung. Für echten Versand einen
-  Endpunkt (Formspree, Resend, eigene Route) in `main.js` unter „Contact form" eintragen.
 - **Inhalte** — Projekte, Zahlen, Adresse, Telefonnummer und E-Mail sind Platzhalter
   und müssen vor dem Livegang ersetzt werden.
 - **Impressum & Datenschutz** — im Footer verlinkt, Seiten fehlen noch (in Deutschland
@@ -204,7 +201,11 @@ Fließtext-Stack zurück, der Hero rendert also, nur nicht in der Wunschschrift.
 ## Deployment (Netlify)
 
 - `netlify.toml`: kein Build, Publish-Verzeichnis `.`, Header, Redirect www → ohne www
-- Kontaktformular über Netlify Forms (`name="kontakt"`), Danke-Seite `danke.html`
+- Kontaktformular → `/api/kontakt` (Netlify Function `netlify/functions/kontakt.mjs`) → E-Mail über Resend.
+  In Netlify unter *Site configuration → Environment variables* setzen: `RESEND_API_KEY`, `MAIL_TO`
+  (z. B. `kontakt@akiistudio.de`), `MAIL_FROM` (z. B. `akii studio <anfrage@akiistudio.de>`, Domain in Resend verifiziert),
+  optional `TURNSTILE_SECRET`. Schutz: Origin-Prüfung, Honigtopf, Zeitfalle (3 s), 5 Anfragen/IP in 10 Min., Inhaltsprüfung.
+  Ohne JavaScript landet das Formular auf `danke.html`.
 - Rechtliches: `impressum.html`, `datenschutz.html`
 
 ## Unterseiten

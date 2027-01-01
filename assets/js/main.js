@@ -81,7 +81,7 @@
      selector, so new content picks this up without extra classes. */
   const REVEAL = [
     '.hero__word', '.hero__sup', '.hero__kicker', '.cue',
-    '.stmt__quote', '.h2', '.prose', '.case', '.marquee', '.svc__item', '.manifest__body',
+    '.stmt__quote', '.h2', '.prose', '.case', '.svc__item', '.manifest__body',
     '.studio__img', '.values li', '.faq__item', '.field', '.form__note',
     '.form > div:last-child', '.footer__word', '.footer__col', '.footer__bottom'
   ].join(',');
@@ -406,16 +406,17 @@
   sync();
 
   /* ---- Contact form ----
-     Submitted to Netlify Forms (data-netlify on the form). Sent via fetch
-     so the visitor stays on the page; without JS the form posts normally
-     and lands on /danke.html.                                         */
+     Sent to /api/kontakt (netlify/functions/kontakt.mjs), which checks it
+     and mails it via Resend. Sent via fetch so the visitor stays on the
+     page; without JS the form posts normally and lands on /danke.html.
+     The hidden field t records when the form appeared (bot time trap). */
   const form = document.getElementById('form');
   const status = document.getElementById('status');
   if (form) {
+    if (form.elements.t) form.elements.t.value = String(Date.now());
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const fd = new FormData(form);
-      const data = Object.fromEntries(fd.entries());
+      const data = Object.fromEntries(new FormData(form).entries());
 
       if (!data.name?.trim() || !data.message?.trim() || !/^\S+@\S+\.\S+$/.test(data.email || '')) {
         status.textContent = 'Bitte Name, gültige E-Mail und Nachricht ausfüllen.';
@@ -426,16 +427,19 @@
       btn.disabled = true;
       status.textContent = 'Wird gesendet …';
       try {
-        const res = await fetch('/', {
+        const res = await fetch(form.action, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-          body: new URLSearchParams(fd).toString()
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify(data)
         });
-        if (!res.ok) throw new Error(res.status);
+        const out = await res.json().catch(() => ({}));
+        if (!res.ok || !out.ok) throw new Error(out.message || res.status);
         form.reset();
-        status.textContent = 'Danke! Ihre Anfrage ist angekommen – Sie hören in Kürze von uns.';
-      } catch {
-        status.textContent = 'Das hat leider nicht geklappt. Bitte schreiben Sie direkt an hallo@akiistudio.de.';
+        form.elements.t.value = String(Date.now());
+        status.textContent = out.message || 'Danke! Ihre Anfrage ist angekommen – Sie hören in Kürze von uns.';
+      } catch (err) {
+        const msg = err && typeof err.message === 'string' && /\D/.test(err.message) ? err.message : '';
+        status.textContent = msg || 'Das hat leider nicht geklappt. Bitte schreiben Sie direkt an kontakt@akiistudio.de.';
       } finally {
         btn.disabled = false;
       }

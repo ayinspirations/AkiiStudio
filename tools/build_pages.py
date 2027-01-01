@@ -22,7 +22,7 @@ ORG = {
     "name": "akii studio",
     "url": f"{SITE}/",
     "logo": f"{SITE}/assets/img/logo-schwarz.png",
-    "email": "hallo@akiistudio.de",
+    "email": "kontakt@akiistudio.de",
     "telephone": "+49 173 7318640",
     "foundingDate": "2025",
     "founder": {"@type": "Person", "name": "Akan Yüksel"},
@@ -209,7 +209,7 @@ def footer():
     <div>
       <h2>Kontakt</h2>
       <ul>
-        <li><a href="mailto:hallo@akiistudio.de">hallo@akiistudio.de</a></li>
+        <li><a href="mailto:kontakt@akiistudio.de">kontakt@akiistudio.de</a></li>
         <li><a href="tel:+491737318640">+49 173 7318640</a></li>
         <li><a href="/#kontakt">Projekt anfragen</a></li>
       </ul>

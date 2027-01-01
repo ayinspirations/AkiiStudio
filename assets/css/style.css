@@ -1052,6 +1052,7 @@ a.mosaic__tile.r.is-in:hover img { transform: scale(1.04); transition: transform
 /* ---------- Unsere Projekte: a drifting wall ----------
    Three rows of project screens glide sideways in opposite directions on a
    slight tilt, faded at the edges. No names, no links: just the impression.
+   The band is never hidden or re-revealed: it is simply always running.
    Seamless loop: every tile carries its gap as margin-right, so a row is two
    identical halves and moving it by -50% lands exactly where it started. */
 .marquee {
@@ -1070,7 +1071,6 @@ a.mosaic__tile.r.is-in:hover img { transform: scale(1.04); transition: transform
 }
 .marquee::before { left: 0; background: linear-gradient(90deg, var(--cream), rgba(247, 243, 237, 0)); }
 .marquee::after { right: 0; background: linear-gradient(270deg, var(--cream), rgba(247, 243, 237, 0)); }
-.marquee.r { opacity: 1; transform: none; }
 .marquee__wall { display: grid; row-gap: var(--gap); transform: rotate(-4deg) scale(1.08); }
 .marquee__row {
   display: flex; width: max-content;
@@ -1085,11 +1085,9 @@ a.mosaic__tile.r.is-in:hover img { transform: scale(1.04); transition: transform
   box-shadow: 0 1px 2px rgba(44, 33, 25, .06), 0 14px 34px -14px rgba(44, 33, 25, .3);
 }
 .marquee__tile img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
-/* appear: each screen settles in, one after another */
-.marquee.r .marquee__tile { opacity: 0; transform: scale(.9); }
-.marquee.r.is-in .marquee__tile { opacity: 1; transform: none; transition: opacity .9s ease var(--td, 0s), transform 1.1s cubic-bezier(0.16, 1, 0.3, 1) var(--td, 0s); }
-.marquee.r.r-reset .marquee__tile { transition: none; }
 @keyframes marquee { to { transform: translate3d(-50%, 0, 0); } }
+/* the heading leans with the band */
+#arbeiten .work__head { transform: rotate(-4deg); transform-origin: 0 100%; margin-bottom: 0; }
 @media (prefers-reduced-motion: reduce) { .marquee__row { animation: none; } }
 @media (max-width: 760px) {
   .marquee { --tile: clamp(170px, 48vw, 220px); --gap: 10px; padding-block: 40px; }
