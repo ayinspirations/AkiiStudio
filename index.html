@@ -345,6 +345,7 @@
   </div>
 
   <div class="contact__grid">
+    <div class="form-stack">
     <form class="form" id="form" name="kontakt" method="POST" action="/api/kontakt" novalidate>
       <input type="hidden" name="t" value="">
       <p class="sr-only" aria-hidden="true"><label>Nicht ausfüllen: <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
@@ -385,8 +386,22 @@
 
       <p class="form__note">Mit dem Absenden werden Ihre Angaben zur Bearbeitung der Anfrage verarbeitet. Details in der <a href="/datenschutz.html">Datenschutzerklärung</a>.</p>
       <p class="form__status" id="status" role="status" aria-live="polite"></p>
-      <div><button type="submit" class="btn btn--fill"><span class="btn__dot"></span>Anfrage senden</button></div>
+      <div><button type="submit" class="btn btn--fill">Anfrage senden</button></div>
     </form>
+
+    <!-- replaces the form after a successful send (see main.js) -->
+    <div class="thanks" id="thanks" aria-live="polite" hidden>
+      <svg class="thanks__face" viewBox="0 0 100 100" aria-hidden="true">
+        <circle class="thanks__ring" cx="50" cy="50" r="44" pathLength="1"/>
+        <circle class="thanks__eye" cx="36" cy="41" r="4.2"/>
+        <circle class="thanks__eye" cx="64" cy="41" r="4.2"/>
+        <path class="thanks__smile" d="M31 58 Q50 76 69 58" pathLength="1"/>
+      </svg>
+      <p class="thanks__title">Danke<span id="thanks-name"></span>!</p>
+      <p class="thanks__text">Ihre Anfrage ist bei uns angekommen. Wir melden uns in Kürze persönlich bei Ihnen.</p>
+      <button type="button" class="thanks__again" id="thanks-again">Weitere Nachricht schreiben</button>
+    </div>
+    </div>
 
   </div>
 </section>

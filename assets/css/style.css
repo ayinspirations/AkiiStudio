@@ -745,6 +745,37 @@ body.menu-open { overflow: hidden; }
 .contact__grid { display: grid; gap: var(--s-8); max-width: 880px; }
 
 .form { display: grid; gap: var(--s-5); }
+
+/* ---------- Sent: the form turns into a thank-you ----------
+   Form and thank-you share one grid cell, so nothing below jumps. The form
+   lifts away, then a smiley draws itself and the words rise in. */
+.form, .thanks { grid-area: 1 / 1; }
+.form-stack { display: grid; }
+.form { transition: opacity .45s ease, transform .6s var(--ease), filter .45s ease; }
+.form.is-sent { opacity: 0; transform: translateY(-18px) scale(.98); filter: blur(4px); pointer-events: none; visibility: hidden; transition: opacity .45s ease, transform .6s var(--ease), filter .45s ease, visibility 0s linear .6s; }
+.thanks { align-self: center; justify-self: start; display: grid; justify-items: start; gap: 14px; color: var(--warm-cream); }
+.thanks[hidden] { display: none; }
+.thanks__face { width: clamp(72px, 8vw, 104px); height: auto; margin-bottom: 8px; overflow: visible; }
+.thanks__ring, .thanks__smile { fill: none; stroke: var(--warm-cream); stroke-width: 4; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.thanks__eye { fill: var(--warm-cream); transform-box: fill-box; transform-origin: center; transform: scale(0); }
+.thanks__title { font-size: clamp(2rem, 4vw, 3.4rem); line-height: 1.05; letter-spacing: -0.035em; font-weight: 500; }
+.thanks__text { max-width: 42ch; color: #BFAF9B; font-size: clamp(1rem, 1.2vw, 1.125rem); line-height: 1.5; }
+.thanks__again { margin-top: 10px; font: inherit; font-size: var(--fs-label); letter-spacing: var(--track-label); text-transform: uppercase; color: #BFAF9B; background: none; border: 0; padding: 0; border-bottom: 1px solid currentColor; cursor: pointer; }
+.thanks__again:hover { color: var(--warm-cream); }
+.thanks__title, .thanks__text, .thanks__again { opacity: 0; transform: translateY(16px); }
+.thanks.is-on .thanks__ring { animation: thanks-draw .9s cubic-bezier(.65, 0, .35, 1) .35s forwards; }
+.thanks.is-on .thanks__eye { animation: thanks-pop .5s cubic-bezier(.34, 1.56, .64, 1) forwards; animation-delay: 1.05s; }
+.thanks.is-on .thanks__eye + .thanks__eye { animation-delay: 1.15s; }
+.thanks.is-on .thanks__smile { animation: thanks-draw .6s cubic-bezier(.65, 0, .35, 1) 1.3s forwards; }
+.thanks.is-on .thanks__title { animation: thanks-rise .9s var(--ease) .55s forwards; }
+.thanks.is-on .thanks__text { animation: thanks-rise .9s var(--ease) .7s forwards; }
+.thanks.is-on .thanks__again { animation: thanks-rise .9s var(--ease) 1.6s forwards; }
+@keyframes thanks-draw { to { stroke-dashoffset: 0; } }
+@keyframes thanks-pop { to { transform: scale(1); } }
+@keyframes thanks-rise { to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .thanks.is-on * { animation-duration: .01s !important; animation-delay: 0s !important; }
+}
 .form__row { display: grid; gap: var(--s-5); }
 @media (min-width: 620px) { .form__row { grid-template-columns: 1fr 1fr; } }
 

@@ -443,15 +443,34 @@
         });
         const out = await res.json().catch(() => ({}));
         if (!res.ok || !out.ok) throw new Error(out.message || res.status);
+        // turn the form into a thank-you: the form lifts away, a smiley draws itself
+        const first = (data.name || '').trim().split(/\s+/)[0];
+        document.getElementById('thanks-name').textContent = first ? ', ' + first : '';
+        status.textContent = '';
+        form.classList.add('is-sent');
+        const thanks = document.getElementById('thanks');
+        thanks.hidden = false;
+        requestAnimationFrame(() => requestAnimationFrame(() => thanks.classList.add('is-on')));
         form.reset();
         form.elements.t.value = String(Date.now());
-        status.textContent = out.message || 'Danke! Ihre Anfrage ist angekommen – Sie hören in Kürze von uns.';
       } catch (err) {
         const msg = err && typeof err.message === 'string' && /\D/.test(err.message) ? err.message : '';
         status.textContent = msg || 'Das hat leider nicht geklappt. Bitte schreiben Sie direkt an kontakt@akiistudio.de.';
       } finally {
         btn.disabled = false;
       }
+    });
+  }
+
+  /* ---- Thank-you: back to an empty form ---- */
+  const again = document.getElementById('thanks-again');
+  if (again && form) {
+    again.addEventListener('click', () => {
+      const thanks = document.getElementById('thanks');
+      thanks.classList.remove('is-on');
+      thanks.hidden = true;
+      form.classList.remove('is-sent');
+      form.elements.name.focus();
     });
   }
 
