@@ -24,7 +24,7 @@ document.querySelectorAll<HTMLElement>('[data-remotion="haltung"]').forEach((el)
       compositionWidth={size.w}
       compositionHeight={size.h}
       style={{ width: '100%', height: '100%' }}
-      autoPlay={!reduced}
+      autoPlay={!reduced && !document.documentElement.classList.contains('paged')}
       loop
       controls={false}
       clickToPlay={false}
@@ -34,16 +34,16 @@ document.querySelectorAll<HTMLElement>('[data-remotion="haltung"]').forEach((el)
     />,
   )
 
-  // The reel only runs while its panel is the destination. Rendering it
-  // during a glide to another panel cost the phone the frames it needed
-  // for the glide itself, which showed as a short hitch.
+  // The reel runs only while its panel is on screen: it starts once the
+  // panel has arrived and stops as soon as a glide elsewhere begins.
+  // Rendering it during a glide cost the phone the frames the glide needed.
   if (reduced) return
   const panels = [...document.querySelectorAll('[data-panel]')]
   const own = panels.indexOf(el.closest('[data-panel]') as Element)
   document.addEventListener('panel-target', (e) => {
-    const p = player.current
-    if (!p) return
-    if ((e as CustomEvent<number>).detail === own) p.play()
-    else p.pause()
+    if ((e as CustomEvent<number>).detail !== own) player.current?.pause()
+  })
+  document.addEventListener('panel-landed', (e) => {
+    if ((e as CustomEvent<number>).detail === own) player.current?.play()
   })
 })

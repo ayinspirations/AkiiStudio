@@ -197,6 +197,21 @@
     });
   }
 
+  /* ---- Screen height, frozen ----
+     The panels are sized from this value, not from the live viewport.
+     Safari resizes the viewport as its address bar shows and hides; that
+     must not move anything. Only a real change (rotation, a window resized
+     by more than an address bar) updates it. */
+  let frozenW = window.innerWidth, frozenH = window.innerHeight;
+  const setVh = () => document.documentElement.style.setProperty('--vh', (frozenH / 100) + 'px');
+  setVh();
+  const realResize = () => {
+    const w = window.innerWidth, h = window.innerHeight;
+    if (w === frozenW && Math.abs(h - frozenH) < 160) return false;
+    frozenW = w; frozenH = h; setVh();
+    return true;
+  };
+
   /* ---- Paged section scrolling --------------------------------------
      The browser never scrolls: #stage is moved by transform instead.
 
@@ -228,7 +243,7 @@
       t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 
     const measure = () => {
-      const vh = window.innerHeight;
+      const vh = frozenH;
       cacheGeo();
       stops = [];
       panels.forEach((p, i) => {
@@ -412,6 +427,7 @@
     });
 
     window.addEventListener('resize', () => {
+      if (!realResize()) return;         // address bar only: nothing moves
       const panel = stops[index] ? stops[index].panel : 0;
       measure();
       index = Math.max(0, firstStop(panel));
@@ -438,6 +454,11 @@
 
     /* keep the furniture in step with the transform */
     window.__paged = { sync: () => sync() };
+  }
+
+  // without paging (reduced motion) the frozen height still follows real resizes
+  if (!document.documentElement.classList.contains('paged')) {
+    window.addEventListener('resize', realResize, { passive: true });
   }
 
   /* ---- Rail: mark the section you are on ---- */
