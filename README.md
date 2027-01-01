@@ -217,16 +217,15 @@ Fließtext-Stack zurück, der Hero rendert also, nur nicht in der Wunschschrift.
 
 ## Startseite: Sektionen per Anker
 
-`#start`, `#haltung`, `#arbeiten`, `#referenzen`, `#leistungen`, `#ansatz`, `#studio`, `#faq`, `#kontakt` –
+`#start`, `#haltung`, `#arbeiten`, `#leistungen`, `#ansatz`, `#studio`, `#faq`, `#kontakt` –
 jede Sektion hat eine Überschrift (h1/h2). Direktaufruf wie `/#kontakt` öffnet die Sektion, beim Scrollen
 folgt die Adresszeile der aktuellen Sektion.
 
-## Arbeiten-Kacheln
+## Arbeiten-Mosaik
 
-Jede Kachel erscheint sofort mit einem Screenshot (`assets/img/cases/<slug>.jpg` + `.webp`, 16:10, ideal 1600×1000).
-Die Live-Seite lädt unsichtbar dahinter und blendet nach der Ankunft auf der Sektion über den Screenshot.
-`data-live="off"` am `.case__frame` lässt eine Kachel beim Standbild (aktuell GG Manufaktur, bis deren
-Cookie-Dialog eingebettet nicht mehr erscheint).
+Die Sektion `#arbeiten` zeigt vier HD-Screenshots der Projekt-Heroes als Mosaik (keine eingebetteten Fremdseiten).
+Dateien: `assets/img/cases/<slug>-1200.webp`, `-2400.webp` und `<slug>.jpg` (Rückfall), aufgenommen bei 1440×900 mit doppelter Pixeldichte.
+Neuen Screenshot gleichen Namens ablegen, um ein Projekt zu aktualisieren.
 
 ## Ratgeber, Über uns, 404
 

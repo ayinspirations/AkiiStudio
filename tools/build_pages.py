@@ -615,7 +615,7 @@ STUDIES = [
          blocks=[("Ausgangslage", "Die Agentur organisiert Events, Turniere und Gamification-Aktionen für Marken und Unternehmen. Gesucht war ein Auftritt, der in der Gaming-Szene glaubwürdig ist und zugleich Entscheider in Unternehmen überzeugt."),
                  ("Lösung", "Ein dunkles, markantes Design mit animiertem Hero, eine klare Leistungsstruktur und ein Bereich „Blog &amp; Wissen“ für Sichtbarkeit in Suchmaschinen. Analyse- und Marketing-Dienste werden erst nach Einwilligung über ein eigenes Consent-Management geladen."),
                  ("Ergebnis", "Ein Auftritt, der beide Zielgruppen anspricht, Inhalte über einen eigenen Bearbeitungsmodus pflegbar macht und datenschutzkonform misst.")]),
-    dict(slug="skv-rutesheim", name="SKV Rutesheim", img="ph-03", url="https://skvrutesheimhomepage.vercel.app",
+    dict(slug="skv-rutesheim", name="SKV Rutesheim", img="ph-03", url="https://skv-rutesheim.de",
          lead="Neue Website für einen Sportverein mit vielen Abteilungen – „Mehr als ein Verein. Eine Gemeinschaft.“",
          facts=[("Kunde", "SKV Rutesheim"), ("Branche", "Sportverein"), ("Jahr", "2026"), ("Leistungen", "Webdesign, Entwicklung")],
          blocks=[("Ausgangslage", "Ein Verein mit vielen Abteilungen, Vereinsheim und Angeboten für alle Altersgruppen – die Informationen sollten an einem Ort gebündelt und leicht auffindbar sein."),
