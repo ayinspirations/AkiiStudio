@@ -253,7 +253,7 @@ Die vier Leistungsseiten zeigen im Kopfbereich animierte Produkt-Szenen statt Pl
 ## Haltung: Slot-Walze (Remotion)
 
 Die Sektion `#haltung` nach dem Hero zeigt eine Remotion-Animation: Begriffe rollen wie auf einer Spielautomaten-Walze
-(Gutes Design · Zuhören · Verstehen · Maßgeschneidert · Wirkung), alle 2 Sekunden ein neuer Begriff in zufälliger Folge (nie ein sichtbarer Nachbar; 3-Minuten-Schleife).
+(Gutes Design · Zuhören · Verstehen · Maßgeschneidert · Wirkung), alle 2 Sekunden ein neuer Begriff; jede Runde zeigt alle fünf Begriffe einmal in gemischter Folge (nie ein sichtbarer Nachbar; 3-Minuten-Schleife).
 
 - Quelle: `motion/src/Reel.tsx` (Komposition), `motion/src/main.tsx` (Einbindung per `@remotion/player`)
 - Bundle (wird committet): `assets/motion/haltung.js` – nur auf der Startseite

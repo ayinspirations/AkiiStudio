@@ -12,19 +12,43 @@ export const HOLD = 15 // frames a term rests in the window (0.5 s)
 const SPIN = 45 // frames of one spin, slowing to a stop (1.5 s): a new term every 2 s
 const N = TERMS.length
 
-// A long, fixed "random" run of spins. Each spin passes one full turn and
-// then lands 2 or 3 items further on (7 or 8 items in all), so the new term is never one of the
-// two neighbours already visible above and below the window. The offsets
-// add up to whole turns, so after the run the reel shows the same term
-// again; the run is long (about 3 min), so the loop point almost never shows.
-const STEPS = 90
+// A long, fixed "random" run of spins, made of rounds: each round shows all
+// five terms once in a shuffled order, and only then does the next round
+// start. Each spin passes one full turn and lands 2 or 3 items further on, so
+// the new term is never one of the two neighbours already visible above and
+// below the window (also from one round to the next, and across the loop
+// point). After the last round the reel is back on the first term, so the
+// loop is seamless; the run is long (about 3 min), so it almost never shows.
+const ROUNDS = 18
+const STEPS = ROUNDS * N
 const OFFSETS: number[] = (() => {
   let seed = 7
   const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647)
-  const k = Array.from({ length: STEPS }, () => (rnd() < 0.5 ? 2 : 3))
-  let sum = k.reduce((a, b) => a + b, 0)
-  for (let i = 0; sum % N !== 0; i++) if (k[i] === 2) { k[i] = 3; sum++ }
-  return k.map((x) => N + x)
+  const ok = (a: number, b: number) => { const d = (((b - a) % N) + N) % N; return d === 2 || d === 3 }
+  const shuffle = (xs: number[]) => { const a = xs.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]] } return a }
+  // one round: an order of all terms that follows from `prev`; the very
+  // first round starts on term 0, the last one must lead back to term 0
+  const round = (prev: number | null, first: boolean, last: boolean): number[] | null => {
+    const go = (seq: number[], left: number[]): number[] | null => {
+      if (!left.length) return !last || ok(seq[seq.length - 1], 0) ? seq : null
+      for (const x of shuffle(left)) {
+        const before = seq.length ? seq[seq.length - 1] : prev
+        if (before !== null && !ok(before, x)) continue
+        const r = go([...seq, x], left.filter((y) => y !== x))
+        if (r) return r
+      }
+      return null
+    }
+    return first ? go([0], shuffle([1, 2, 3, 4])) : go([], [0, 1, 2, 3, 4])
+  }
+  const seq: number[] = []
+  for (let r = 0; r < ROUNDS; r++) {
+    const next = round(seq.length ? seq[seq.length - 1] : null, r === 0, r === ROUNDS - 1)
+    if (!next) throw new Error('reel: no valid round')
+    seq.push(...next)
+  }
+  seq.push(0) // back to the start
+  return seq.slice(1).map((x, i) => N + ((((x - seq[i]) % N) + N) % N))
 })()
 // reel position at the start of each step, and the frame each step starts
 const POS: number[] = [0]
