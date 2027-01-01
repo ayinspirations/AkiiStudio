@@ -4,6 +4,16 @@
 
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  /* ---- A reload always starts at the top ----
+     The address keeps the current section's #hash while scrolling; a reload
+     drops it (a link such as /#kontakt from a subpage still opens there). */
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  const nav0 = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+  if (nav0 && nav0.type === 'reload') {
+    if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+    window.scrollTo(0, 0);
+  }
+
   /* ---- Nav tone: wordmark and rail invert over dark panels ---- */
   /* Assigned once readTone and markRail exist; the paged controller calls it
      on every animation frame because there are no scroll events any more. */

@@ -325,11 +325,14 @@ a.card:hover { transform: translateY(-4px); box-shadow: 0 24px 48px -28px rgba(2
 .pfoot__bottom a { font-size: .75rem; }
 
 /* ---------- Rise into view (assigned by pages.js) ---------- */
-.rv { opacity: 0; transform: translate3d(0, 48px, 0); }
+.rv { opacity: 0; transform: translate3d(0, 40px, 0); will-change: opacity, transform; backface-visibility: hidden; }
 .rv.is-in {
-  opacity: 1; transform: none;
-  transition: opacity 1s ease var(--rd, 0s), transform 1.3s cubic-bezier(0.16, 1, 0.3, 1) var(--rd, 0s);
+  opacity: 1; transform: translate3d(0, 0, 0);
+  transition: opacity .9s cubic-bezier(0.25, 0.1, 0.25, 1) var(--rd, 0s), transform 1.2s cubic-bezier(0.16, 1, 0.3, 1) var(--rd, 0s);
 }
+.rv.rv-done { will-change: auto; }
+/* a hover lift must not take over the rise */
+a.card.rv:not(.rv-done) { transition: opacity .9s cubic-bezier(0.25, 0.1, 0.25, 1) var(--rd, 0s), transform 1.2s cubic-bezier(0.16, 1, 0.3, 1) var(--rd, 0s); }
 @media (prefers-reduced-motion: reduce) {
   .rv { opacity: 1; transform: none; }
   .phero__media img { transform: none; }
