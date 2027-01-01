@@ -449,9 +449,13 @@ body.menu-open { overflow: hidden; }
   flex-basis: 100%;
   margin-top: clamp(14px, 2.4vh, 26px);
   font-family: var(--font);
-  font-size: clamp(0.8125rem, 1.15vw, 1.0625rem);
-  font-weight: 400; line-height: 1.35; letter-spacing: 0.01em;
+  /* same voice as the site's labels (Name, E-Mail, section tags):
+     small caps-style uppercase with wide tracking */
+  font-size: clamp(0.6875rem, 0.85vw, 0.8125rem);
+  font-weight: 500; line-height: 1.5; letter-spacing: 0.22em;
+  text-transform: uppercase;
   text-align: center;
+  text-wrap: balance;
   color: rgba(255, 255, 255, .88);
   text-shadow: 0 1px 12px rgba(0, 0, 0, .35);
 }
@@ -468,9 +472,11 @@ body.menu-open { overflow: hidden; }
 /* Scroll cue: a mouse outline whose wheel rolls down, fades, and starts again. */
 .cue {
   position: absolute; z-index: 1;
-  left: calc(var(--rail) + var(--gut) * 0.5);
+  /* on the title's axis: the hero's padding is wider on the left (rail) */
+  left: calc(50% + (var(--rail) - var(--gut) * 0.5) / 2);
   bottom: clamp(30px, 5vh, 56px);
   width: clamp(26px, 2vw, 30px);
+  margin-left: calc(clamp(26px, 2vw, 30px) / -2);
   aspect-ratio: 3 / 5;
   border: 1.5px solid var(--cork);
   border-radius: 9999px;
@@ -912,7 +918,8 @@ body.menu-open { overflow: hidden; }
   .section { padding-block: clamp(56px, 7vh, 88px); }
   /* rail is hidden here, so content reclaims the left edge */
   .section, .footer, .hero { padding-left: var(--gut); }
-  .cue { left: var(--gut); }
+  .cue { left: 50%; }   /* hero padding is symmetric here */
+  .hero__kicker { letter-spacing: 0.16em; }
 
   /* An open service has to fit the panel too — the keyword pills are the
      decorative half of it, so phones get the description and the plus. */
