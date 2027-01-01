@@ -1,10 +1,9 @@
 import { AbsoluteFill, Easing, interpolate, useCurrentFrame, useVideoConfig } from 'remotion'
 
 // A slot-machine reel of the studio's stance. One term rests in the window,
-// then the reel spins on and decelerates until the next term sits exactly in
-// the window, where it simply stops: no overshoot, no bounce back. Five
-// terms, a new one every two seconds, and the last step lands on the first
-// term again, so the loop is seamless.
+// then the reel spins on and decelerates until a term sits exactly in the
+// window, where it simply stops: no overshoot, no bounce back. A new term
+// every two seconds, in a random order that never picks a visible neighbour.
 
 export const TERMS = ['Gutes Design', 'Zuhören', 'Verstehen', 'Maßgeschneidert', 'Wirkung']
 
@@ -12,10 +11,25 @@ export const FPS = 30
 export const HOLD = 18 // frames a term rests in the window (0.6 s)
 export const SPIN = 42 // frames of one spin, slowing to a stop (1.4 s) — a new term every 2 s
 export const STEP = HOLD + SPIN
-export const DURATION = STEP * TERMS.length
-// One step moves the reel by a full turn plus one item: 6 ≡ 1 (mod 5), so
-// the terms arrive in order while the spin passes every other term.
-const TRAVEL = TERMS.length + 1
+const N = TERMS.length
+
+// A long, fixed "random" run of spins. Each spin passes one full turn and
+// then lands 2 or 3 items further on, so the new term is never one of the
+// two neighbours already visible above and below the window. The offsets
+// add up to whole turns, so after the run the reel shows the same term
+// again; the run is long (3 min), so the loop point almost never shows.
+const STEPS = 90
+const OFFSETS: number[] = (() => {
+  let seed = 7
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647)
+  const k = Array.from({ length: STEPS }, () => (rnd() < 0.5 ? 2 : 3))
+  let sum = k.reduce((a, b) => a + b, 0)
+  for (let i = 0; sum % N !== 0; i++) if (k[i] === 2) { k[i] = 3; sum++ }
+  return k
+})()
+const START: number[] = [0]
+for (const k of OFFSETS) START.push(START[START.length - 1] + N + k)
+export const DURATION = STEP * STEPS
 
 // Quick to get going, then a long, even slow-down that reaches zero speed
 // exactly on the target: the way a real reel runs out. Never past 1.
@@ -28,10 +42,10 @@ function positionAt(frame: number) {
   const f = ((frame % DURATION) + DURATION) % DURATION
   const step = Math.floor(f / STEP)
   const local = f - step * STEP
-  const base = step * TRAVEL
-  if (local < HOLD) return base
+  const from = START[step]
+  if (local < HOLD) return from
   const t = interpolate(local - HOLD, [0, SPIN], [0, 1], { easing: runOut, extrapolateRight: 'clamp' })
-  return base + t * TRAVEL
+  return from + t * (START[step + 1] - from)
 }
 
 export const Reel = ({ compact }: ReelProps) => {

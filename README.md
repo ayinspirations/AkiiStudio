@@ -229,6 +229,7 @@ zoomt leicht zurück; Projektname beim Hovern (auf Touch-Geräten klein sichtbar
 
 - Bilder: `assets/img/mosaic/<projekt>-<ausschnitt>.webp`, 1000×625
 - Kachel nur am Desktop: Klasse `mosaic__tile--wide-only`
+- Projekte, die noch auf Vercel laufen, sind nicht verlinkt und zeigen beim Hovern nur „In Arbeit“ (`mosaic__tile--wip`)
 
 ## Ratgeber, Über uns, 404
 
@@ -250,7 +251,7 @@ Die vier Leistungsseiten zeigen im Kopfbereich animierte Produkt-Szenen statt Pl
 ## Haltung: Slot-Walze (Remotion)
 
 Die Sektion `#haltung` nach dem Hero zeigt eine Remotion-Animation: Begriffe rollen wie auf einer Spielautomaten-Walze
-(Gutes Design · Zuhören · Verstehen · Maßgeschneidert · Wirkung), alle 2 Sekunden ein neuer Begriff.
+(Gutes Design · Zuhören · Verstehen · Maßgeschneidert · Wirkung), alle 2 Sekunden ein neuer Begriff in zufälliger Folge (nie ein sichtbarer Nachbar; 3-Minuten-Schleife).
 
 - Quelle: `motion/src/Reel.tsx` (Komposition), `motion/src/main.tsx` (Einbindung per `@remotion/player`)
 - Bundle (wird committet): `assets/motion/haltung.js` – nur auf der Startseite
