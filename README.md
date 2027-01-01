@@ -223,12 +223,12 @@ folgt die Adresszeile der aktuellen Sektion.
 
 ## Arbeiten-Mosaik
 
-Die Sektion `#arbeiten` ist eine Wand aus 12 Screenshots von 7 Projekten (verschiedene Sektionen, Desktop und mobil),
-fest angeordnet im 8×4-Raster (Handy: 2 Spalten, 7 Kacheln). Beim Erscheinen blenden die Kacheln nacheinander ein,
-das Bild zoomt dabei leicht zurück; Projektname beim Hovern (auf Touch-Geräten klein sichtbar).
+Die Sektion `#arbeiten` zeigt 12 gleich große Screens (16:10, aufgenommen bei 1440×900) von 7 Projekten im 4×3-Raster,
+hell und dunkel im Wechsel (Handy: 8 Kacheln, 2 Spalten). Beim Erscheinen blenden die Kacheln nacheinander ein, das Bild
+zoomt leicht zurück; Projektname beim Hovern (auf Touch-Geräten klein sichtbar).
 
-- Bilder: `assets/img/mosaic/<buchstabe>-<projekt>-<ausschnitt>.webp` – Position im Raster über `grid-template-areas` in `style.css`
-- Neue Aufnahme: gleiche Datei ersetzen (Seitenverhältnis der Kachel beachten: groß ~1.75, breit ~2.35, quadratisch ~1.2, hoch = Handy 390×780)
+- Bilder: `assets/img/mosaic/<projekt>-<ausschnitt>.webp`, 1000×625
+- Kachel nur am Desktop: Klasse `mosaic__tile--wide-only`
 
 ## Ratgeber, Über uns, 404
 

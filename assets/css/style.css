@@ -973,11 +973,15 @@ body.menu-open { overflow: hidden; }
 
 
 /* ---------- Arbeiten: mosaic ----------
-   One wall of work: twelve screenshots from seven projects, different
-   sections and devices, locked into an 8×4 grid (phones: 2 columns, the
-   seven strongest). Tiles fade in while their picture settles from a slight
-   zoom, one after another; the project name shows on hover. */
-.work { width: 100%; }
+   Twelve equal 16:10 screens in a 4×3 grid (phones: six in 2×3), light and
+   dark alternating. The grid takes the width the screen's height allows, so
+   it always fits one view. Tiles fade in while their picture settles from a
+   slight zoom, one after another; the project name shows on hover. */
+.work {
+  --mosaic-gap: clamp(6px, 0.6vw, 10px);
+  width: min(100%, calc((100svh - 250px - 2 * var(--mosaic-gap)) / 3 * 1.6 * 4 + 3 * var(--mosaic-gap)));
+  margin-inline: auto;
+}
 .work__head {
   display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-5);
   margin-bottom: clamp(var(--s-4), 2.2vh, var(--s-5));
@@ -994,35 +998,19 @@ body.menu-open { overflow: hidden; }
 
 .mosaic {
   display: grid;
-  grid-template-columns: repeat(8, minmax(0, 1fr));
-  grid-template-rows: repeat(4, minmax(0, 1fr));
-  grid-template-areas:
-    "a a a b b c d d"
-    "a a a e e c d d"
-    "f f g h h i j j"
-    "f f g k l l j j";
-  gap: clamp(6px, 0.6vw, 10px);
-  height: min(calc(100svh - 250px), 720px);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--mosaic-gap);
 }
-.mosaic__tile--a { grid-area: a; } .mosaic__tile--b { grid-area: b; } .mosaic__tile--c { grid-area: c; }
-.mosaic__tile--d { grid-area: d; } .mosaic__tile--e { grid-area: e; } .mosaic__tile--f { grid-area: f; }
-.mosaic__tile--g { grid-area: g; } .mosaic__tile--h { grid-area: h; } .mosaic__tile--i { grid-area: i; }
-.mosaic__tile--j { grid-area: j; } .mosaic__tile--k { grid-area: k; } .mosaic__tile--l { grid-area: l; }
-
 .mosaic .case:nth-child(even) { margin-top: 0; }
 .mosaic__tile {
-  position: relative; display: block; overflow: hidden; min-height: 0;
+  position: relative; display: block; overflow: hidden;
+  aspect-ratio: 16 / 10;
   border-radius: clamp(8px, 0.8vw, 12px);
   background: var(--stone);
   isolation: isolate;
 }
-.mosaic__tile img {
-  display: block; width: 100%; height: 100%;
-  /* most of these sites set their words flush left: keep the left edge */
-  object-fit: cover; object-position: 0 0;
-}
-/* centred heroes stay centred */
-.mosaic__tile--a img, .mosaic__tile--h img, .mosaic__tile--c img, .mosaic__tile--g img { object-position: 50% 0; }
+.mosaic__tile img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
 /* appear: a fade with the picture settling out of a slight zoom */
 .mosaic__tile.r { transform: none; opacity: 0; transition: opacity .5s ease; }
 .mosaic__tile.r img { transform: scale(1.14); transition: transform .5s ease; }
@@ -1055,19 +1043,10 @@ a.mosaic__tile.r.is-in:hover img { transform: scale(1.04); transition: transform
   .mosaic__tag, .mosaic__go { display: none; }
 }
 @media (max-width: 760px) {
-  .mosaic {
-    grid-template-columns: 1fr 1fr;
-    grid-template-rows: repeat(5, minmax(0, 1fr));
-    grid-template-areas:
-      "a a"
-      "b c"
-      "d c"
-      "f g"
-      "j g";
-    gap: 5px;
-    height: calc(100svh - 200px);
-  }
-  .mosaic__tile--e, .mosaic__tile--h, .mosaic__tile--i, .mosaic__tile--k, .mosaic__tile--l { display: none; }
+  .work { width: 100%; --mosaic-gap: 6px; }
+  .mosaic { grid-template-columns: 1fr 1fr; }
+  .mosaic__tile { border-radius: 8px; }
+  .mosaic__tile--wide-only { display: none; }
 }
 
 /* ---------- Every panel fits one screen on laptops too ----------
