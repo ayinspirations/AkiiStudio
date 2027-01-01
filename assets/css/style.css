@@ -465,31 +465,40 @@ body.menu-open { overflow: hidden; }
 }
 
 /* Round scroll button */
+/* Scroll cue: a mouse outline whose wheel rolls down, fades, and starts again. */
 .cue {
   position: absolute; z-index: 1;
   left: calc(var(--rail) + var(--gut) * 0.5);
   bottom: clamp(30px, 5vh, 56px);
-  width: clamp(46px, 4vw, 58px);
-  aspect-ratio: 1;
-  display: grid; place-items: center;
-  border: 1px solid var(--cork);
+  width: clamp(26px, 2vw, 30px);
+  aspect-ratio: 3 / 5;
+  border: 1.5px solid var(--cork);
   border-radius: 9999px;
   color: var(--walnut);
 }
-.cue svg { width: 42%; height: 42%; }
+.cue__wheel {
+  position: absolute; left: 50%; top: 20%;
+  width: 3px; height: 16%;
+  margin-left: -1.5px;
+  border-radius: 9999px;
+  background: currentColor;
+  animation: cue-wheel 2.2s cubic-bezier(.65, 0, .35, 1) infinite;
+}
 .cue::before {
-  content: ""; position: absolute; inset: -1px;
+  content: ""; position: absolute; inset: -1.5px;
   border-radius: 9999px; border: 1px solid currentColor;
   opacity: 0; transform: scale(.82);
   transition: opacity .6s var(--ease), transform .6s var(--ease);
 }
-.cue:hover::before { opacity: .5; transform: scale(1.16); }
-/* sine-style in/out both ways, so the loop has no seam */
-.cue svg { animation: cue-nudge 2.6s cubic-bezier(.37, 0, .63, 1) infinite; }
-@keyframes cue-nudge {
-  0%, 100% { transform: translateY(-3px); }
-  50%      { transform: translateY(3px); }
+.cue:hover::before { opacity: .5; transform: scale(1.22); }
+@keyframes cue-wheel {
+  0%   { transform: translateY(0);    opacity: 0; }
+  12%  { transform: translateY(0);    opacity: 1; }
+  62%  { transform: translateY(150%); opacity: 1; }
+  82%  { transform: translateY(180%); opacity: 0; }
+  100% { transform: translateY(180%); opacity: 0; }
 }
+@media (prefers-reduced-motion: reduce) { .cue__wheel { animation: none; } }
 
 /* Phones and tablets: sharpness first.
    `cover` is the smallest scale that still fills the frame. Anything larger
