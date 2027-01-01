@@ -223,9 +223,12 @@ folgt die Adresszeile der aktuellen Sektion.
 
 ## Arbeiten-Mosaik
 
-Die Sektion `#arbeiten` zeigt vier HD-Screenshots der Projekt-Heroes als Mosaik (keine eingebetteten Fremdseiten).
-Dateien: `assets/img/cases/<slug>-1200.webp`, `-2400.webp` und `<slug>.jpg` (Rückfall), aufgenommen bei 1440×900 mit doppelter Pixeldichte.
-Neuen Screenshot gleichen Namens ablegen, um ein Projekt zu aktualisieren.
+Die Sektion `#arbeiten` ist eine Wand aus 12 Screenshots von 7 Projekten (verschiedene Sektionen, Desktop und mobil),
+fest angeordnet im 8×4-Raster (Handy: 2 Spalten, 7 Kacheln). Beim Erscheinen blenden die Kacheln nacheinander ein,
+das Bild zoomt dabei leicht zurück; Projektname beim Hovern (auf Touch-Geräten klein sichtbar).
+
+- Bilder: `assets/img/mosaic/<buchstabe>-<projekt>-<ausschnitt>.webp` – Position im Raster über `grid-template-areas` in `style.css`
+- Neue Aufnahme: gleiche Datei ersetzen (Seitenverhältnis der Kachel beachten: groß ~1.75, breit ~2.35, quadratisch ~1.2, hoch = Handy 390×780)
 
 ## Ratgeber, Über uns, 404
 
@@ -247,7 +250,7 @@ Die vier Leistungsseiten zeigen im Kopfbereich animierte Produkt-Szenen statt Pl
 ## Haltung: Slot-Walze (Remotion)
 
 Die Sektion `#haltung` nach dem Hero zeigt eine Remotion-Animation: Begriffe rollen wie auf einer Spielautomaten-Walze
-(Gutes Design · Zuhören · Verstehen · Maßgeschneidert · Wirkung).
+(Gutes Design · Zuhören · Verstehen · Maßgeschneidert · Wirkung), alle 2 Sekunden ein neuer Begriff.
 
 - Quelle: `motion/src/Reel.tsx` (Komposition), `motion/src/main.tsx` (Einbindung per `@remotion/player`)
 - Bundle (wird committet): `assets/motion/haltung.js` – nur auf der Startseite

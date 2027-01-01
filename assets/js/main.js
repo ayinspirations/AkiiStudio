@@ -80,7 +80,7 @@
     const els = [...panel.querySelectorAll(REVEAL)];
     els.forEach((el, k) => {
       el.classList.add('r');
-      el.style.setProperty('--rd', (Math.min(k, 9) * 0.075).toFixed(3) + 's');
+      el.style.setProperty('--rd', (Math.min(k, 11) * 0.07).toFixed(3) + 's');
     });
     return els;
   });

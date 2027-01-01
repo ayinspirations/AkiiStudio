@@ -8,8 +8,8 @@ import { AbsoluteFill, spring, useCurrentFrame, useVideoConfig } from 'remotion'
 export const TERMS = ['Gutes Design', 'Zuhören', 'Verstehen', 'Maßgeschneidert', 'Wirkung']
 
 export const FPS = 30
-export const HOLD = 48 // frames a term rests (1.6 s)
-export const SPIN = 36 // frames of one spin and landing (1.2 s)
+export const HOLD = 36 // frames a term rests (1.2 s)
+export const SPIN = 24 // frames of one spin and landing (0.8 s): a new term every 2 s
 export const STEP = HOLD + SPIN
 export const DURATION = STEP * TERMS.length
 // One step moves the reel by a full turn plus one item: 6 ≡ 1 (mod 5), so
@@ -29,7 +29,7 @@ function positionAt(frame: number, fps: number) {
     frame: local - HOLD,
     fps,
     durationInFrames: SPIN,
-    config: { damping: 15, stiffness: 110, mass: 0.9 },
+    config: { damping: 14, stiffness: 160, mass: 0.8 },
   })
   return base + t * TRAVEL
 }
@@ -43,7 +43,7 @@ export const Reel = ({ compact }: ReelProps) => {
   const fontSize = compact ? 104 : 156
   const itemH = fontSize * 1.18
   const blur = Math.min(compact ? 10 : 14, speed * (compact ? 14 : 20))
-  const center = height * (compact ? 0.4 : 0.42)
+  const center = height / 2
 
   const first = Math.floor(p) - 2
   const items = []
@@ -93,21 +93,6 @@ export const Reel = ({ compact }: ReelProps) => {
       {/* the payline: two hairlines framing the window */}
       <div style={{ ...line, top: center - itemH * 0.62 }} />
       <div style={{ ...line, top: center + itemH * 0.62 }} />
-      <div
-        style={{
-          position: 'absolute',
-          left: 0,
-          right: 0,
-          top: center + itemH * 1.3,
-          textAlign: 'center',
-          fontSize: compact ? 34 : 30,
-          lineHeight: 1.4,
-          color: 'rgba(240, 228, 210, 0.62)',
-          padding: compact ? '0 70px' : 0,
-        }}
-      >
-        Wir hören zu, verstehen das eigentliche Problem – und bauen Lösungen, die genau passen.
-      </div>
     </AbsoluteFill>
   )
 }
