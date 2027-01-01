@@ -71,7 +71,7 @@
      selector, so new content picks this up without extra classes. */
   const REVEAL = [
     '.hero__word', '.hero__sup', '.hero__kicker', '.cue',
-    '.stmt__quote', '.h2', '.prose', '.case', '.svc__item', '.manifest__body',
+    '.stmt__quote', '.h2', '.prose', '.case', '.marquee', '.svc__item', '.manifest__body',
     '.studio__img', '.values li', '.faq__item', '.field', '.form__note',
     '.form > div:last-child', '.footer__word', '.footer__col', '.footer__bottom'
   ].join(',');

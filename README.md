@@ -224,11 +224,11 @@ folgt die Adresszeile der aktuellen Sektion.
 ## Arbeiten-Mosaik
 
 Die Sektion `#arbeiten` zeigt 12 gleich große Screens (16:10, aufgenommen bei 1440×900) von 7 Projekten im 4×3-Raster,
-hell und dunkel im Wechsel (Handy: 8 Kacheln, 2 Spalten). Beim Erscheinen blenden die Kacheln nacheinander ein, das Bild
+hell und dunkel im Wechsel. Beim Erscheinen blenden die Kacheln nacheinander ein, das Bild
 zoomt leicht zurück; Projektname beim Hovern (auf Touch-Geräten klein sichtbar).
 
 - Bilder: `assets/img/mosaic/<projekt>-<ausschnitt>.webp`, 1000×625
-- Kachel nur am Desktop: Klasse `mosaic__tile--wide-only`
+- Handy: statt des Rasters ein Laufband (`.marquee`) – drei Reihen, gegenläufig, leicht geneigt, ohne Text; Reihen direkt in `index.html`
 - Projekte, die noch auf Vercel laufen, sind nicht verlinkt und zeigen beim Hovern nur „In Arbeit“ (`mosaic__tile--wip`)
 
 ## Ratgeber, Über uns, 404
