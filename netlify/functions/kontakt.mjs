@@ -70,8 +70,8 @@ export default async (req, context) => {
   // 5. Inhalt prüfen
   const f = {}
   for (const k of Object.keys(LIMITS)) f[k] = String(data[k] || '').trim().slice(0, LIMITS[k])
-  if (!f.name || !f.message || !/^[^\s@<>]+@[^\s@<>]+\.[a-z]{2,}$/i.test(f.email)) {
-    return done(false, 'Bitte Name, gültige E-Mail und Nachricht ausfüllen.')
+  if (!f.name || !f.company || !f.budget || !f.message || !/^[^\s@<>]+@[^\s@<>]+\.[a-z]{2,}$/i.test(f.email)) {
+    return done(false, 'Bitte alle Felder ausfüllen und eine gültige E-Mail-Adresse angeben.')
   }
   if ((f.message.match(/https?:\/\//gi) || []).length > 3) return done(false, 'Bitte höchstens drei Links.')
   if (/[\r\n]/.test(f.name + f.email)) return done(false, 'Ungültige Angaben.')
@@ -92,7 +92,7 @@ export default async (req, context) => {
   }
 
   const esc = (s) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
-  const rows = [['Name', f.name], ['E-Mail', f.email], ['Unternehmen', f.company || '–'], ['Budget', f.budget || '–']]
+  const rows = [['Name', f.name], ['E-Mail', f.email], ['Unternehmen', f.company], ['Budget', f.budget]]
   const html = `<div style="font:15px/1.5 -apple-system,Helvetica,Arial,sans-serif;color:#2C2119">
   <h2 style="font-size:18px;margin:0 0 16px">Neue Anfrage über akiistudio.de</h2>
   <table style="border-collapse:collapse">${rows.map(([k, v]) => `<tr><td style="padding:4px 16px 4px 0;color:#7C6F60">${k}</td><td style="padding:4px 0">${esc(v)}</td></tr>`).join('')}</table>
@@ -108,7 +108,7 @@ export default async (req, context) => {
       from: process.env.MAIL_FROM,
       to: process.env.MAIL_TO.split(',').map((s) => s.trim()),
       reply_to: f.email, // „Antworten" geht direkt an die anfragende Person
-      subject: `Anfrage: ${f.name}${f.company ? ' · ' + f.company : ''}`,
+      subject: `Anfrage: ${f.name} · ${f.company}`,
       html,
       text,
     }),

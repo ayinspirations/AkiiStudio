@@ -418,8 +418,17 @@
       e.preventDefault();
       const data = Object.fromEntries(new FormData(form).entries());
 
-      if (!data.name?.trim() || !data.message?.trim() || !/^\S+@\S+\.\S+$/.test(data.email || '')) {
-        status.textContent = 'Bitte Name, gültige E-Mail und Nachricht ausfüllen.';
+      // every field is required; point at the first one that is missing
+      const missing = [
+        ['name', !data.name?.trim()],
+        ['email', !/^\S+@\S+\.\S+$/.test(data.email || '')],
+        ['company', !data.company?.trim()],
+        ['budget', !data.budget],
+        ['message', !data.message?.trim()]
+      ].find(([, bad]) => bad);
+      if (missing) {
+        status.textContent = 'Bitte alle Felder ausfüllen' + (missing[0] === 'email' ? ' – und eine gültige E-Mail-Adresse angeben.' : '.');
+        form.elements[missing[0]].focus();
         return;
       }
 
