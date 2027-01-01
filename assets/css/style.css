@@ -1058,16 +1058,24 @@ a.mosaic__tile.r.is-in:hover img { transform: scale(1.04); transition: transform
   --tile: min(24vw, calc((100svh - 360px) / 3 * 1.6));
   --gap: clamp(10px, 0.9vw, 16px);
   width: 100vw; margin-left: calc(50% - 50vw);
-  overflow: hidden; padding-block: 48px;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+  position: relative; overflow: hidden; padding-block: 48px;
+  contain: paint;
 }
+/* soft edges: two plain gradients laid over the band in the page colour.
+   (A CSS mask here would make the browser repaint the whole moving band on
+   every frame, which shows as tiles flashing on phones.) */
+.marquee::before, .marquee::after {
+  content: ""; position: absolute; top: 0; bottom: 0; z-index: 2; width: 10%;
+  pointer-events: none;
+}
+.marquee::before { left: 0; background: linear-gradient(90deg, var(--cream), rgba(247, 243, 237, 0)); }
+.marquee::after { right: 0; background: linear-gradient(270deg, var(--cream), rgba(247, 243, 237, 0)); }
 .marquee.r { opacity: 1; transform: none; }
 .marquee__wall { display: grid; row-gap: var(--gap); transform: rotate(-4deg) scale(1.08); }
 .marquee__row {
   display: flex; width: max-content;
   animation: marquee 60s linear infinite;
-  will-change: transform; backface-visibility: hidden;
+  will-change: transform;
 }
 .marquee__row:nth-child(2) { animation-duration: 72s; animation-direction: reverse; }
 .marquee__row:nth-child(3) { animation-duration: 66s; }

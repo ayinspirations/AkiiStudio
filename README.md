@@ -223,12 +223,13 @@ folgt die Adresszeile der aktuellen Sektion.
 
 ## Unsere Projekte (Laufband)
 
-Die Sektion `#arbeiten` („Unsere Projekte") zeigt auf allen Geräten ein Laufband: drei leicht geneigte Reihen mit Screens
+Die Sektion `#arbeiten` („Unsere Projekte") zeigt auf allen Geräten ein Laufband: drei leicht geneigte Reihen mit 18 verschiedenen Screens (jeder nur in einer Reihe)
 aus 7 Projekten, die gegenläufig durchgleiten, ohne Text und ohne Links. Beim Erscheinen zoomen die Kacheln nacheinander herein.
 
-- Bilder: `assets/img/mosaic/<projekt>-<ausschnitt>.webp`, 1000×625 (aufgenommen bei 1440×900)
+- Bilder: `assets/img/mosaic/<projekt>-<ausschnitt>.webp` (1000×625) und `-500.webp` fürs Handy
 - Reihen in `index.html`: jede Reihe enthält ihre 6 Screens zweimal; jede Kachel trägt ihren Abstand als `margin-right`,
   dadurch ist die Verschiebung um -50 % genau eine Runde – die Schleife hat keinen sichtbaren Sprung
+- Ränder: Farbverlauf-Flächen (`.marquee::before/::after`) statt CSS-Maske – eine Maske lässt das bewegte Band ständig neu zeichnen (Flackern auf Handys)
 - Neigung: `.marquee__wall { transform: rotate(-4deg) … }` in `style.css` (für gerade: `transform: none`)
 
 ## Ratgeber, Über uns, 404
