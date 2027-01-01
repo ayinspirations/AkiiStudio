@@ -13,8 +13,8 @@ export const SPIN = 42 // frames of one spin, slowing to a stop (1.4 s) — a ne
 export const STEP = HOLD + SPIN
 const N = TERMS.length
 
-// A long, fixed "random" run of spins. Each spin passes one full turn and
-// then lands 2 or 3 items further on, so the new term is never one of the
+// A long, fixed "random" run of spins. Each spin rolls the reel on by
+// 2 or 3 items (calm, no full turn), so the new term is never one of the
 // two neighbours already visible above and below the window. The offsets
 // add up to whole turns, so after the run the reel shows the same term
 // again; the run is long (3 min), so the loop point almost never shows.
@@ -28,7 +28,7 @@ const OFFSETS: number[] = (() => {
   return k
 })()
 const START: number[] = [0]
-for (const k of OFFSETS) START.push(START[START.length - 1] + N + k)
+for (const k of OFFSETS) START.push(START[START.length - 1] + k)
 export const DURATION = STEP * STEPS
 
 // Quick to get going, then a long, even slow-down that reaches zero speed
