@@ -42,6 +42,11 @@
 <meta name="ICBM" content="48.7986, 9.0127">
 
 <link rel="preload" as="image" href="assets/img/logo-weiss.webp" type="image/webp">
+<link rel="preload" as="image" type="image/webp" fetchpriority="high"
+      imagesrcset="assets/img/aki_studio_design-900.webp 900w, assets/img/aki_studio_design.webp 1672w" imagesizes="100vw">
+<!-- hero starts hidden from the very first paint (only when JS runs), so
+     nothing shows, jumps away and comes back: photo first, then the words -->
+<script>document.documentElement.classList.add('js');setTimeout(function(){if(!document.querySelector('.hero__word.is-in'))document.documentElement.classList.remove('js')},4000)</script>
 <link rel="stylesheet" href="assets/css/style.css">
 
 <!-- Strukturierte Daten (Google, Bing, KI-Suchsysteme) -->

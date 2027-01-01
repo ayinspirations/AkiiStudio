@@ -105,9 +105,30 @@
 
   if (reduced) {
     revealGroups.flat().forEach((el) => el.classList.add('is-in'));
+    const hi = document.querySelector('.hero__media img');
+    if (hi) hi.classList.add('is-loaded');
   } else {
-    /* the hero rises as soon as the page is painted */
-    requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(() => showPanel(0), 120)));
+    /* First load: photo first, then the words. The photo fades in once it
+       is decoded; the words follow shortly after. If the photo is slow, the
+       words come anyway after 1.2 s so nobody looks at an empty screen. */
+    const heroImg = document.querySelector('.hero__media img');
+    let heroShown = false;
+    const showHero = (delay) => {
+      if (heroShown) return;
+      heroShown = true;
+      setTimeout(() => showPanel(0), delay);
+    };
+    const photoReady = () => {
+      heroImg.classList.add('is-loaded');
+      showHero(350);
+    };
+    if (heroImg) {
+      const ready = heroImg.decode ? heroImg.decode() : Promise.resolve();
+      ready.then(() => requestAnimationFrame(photoReady), () => requestAnimationFrame(photoReady));
+      setTimeout(() => { heroImg.classList.add('is-loaded'); showHero(0); }, 1200);
+    } else {
+      requestAnimationFrame(() => showHero(120));
+    }
     /* paged: start as the incoming panel settles, finish just after landing */
     let showTimer = null;
     document.addEventListener('panel-target', (e) => {
