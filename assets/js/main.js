@@ -208,6 +208,7 @@
 
     const measure = () => {
       const vh = window.innerHeight;
+      cacheGeo();
       stops = [];
       panels.forEach((p, i) => {
         const top = p.offsetTop, end = top + p.offsetHeight;
@@ -236,22 +237,58 @@
       if (!delta) return;
 
       animating = true;
+      /* The glide runs as a compositor animation: the phone's GPU moves the
+         stage on its own, so work on the main thread (the reel, image
+         decoding, reveals) can no longer make it stutter. Alongside it a
+         light loop only does arithmetic to keep logo, burger and rail in
+         the right colour; it reads no layout. */
+      const anim = stage.animate(
+        [{ transform: 'translate3d(0,' + -from + 'px,0)' },
+         { transform: 'translate3d(0,' + -dest + 'px,0)' }],
+        { duration: DURATION, easing: 'cubic-bezier(0.65, 0, 0.35, 1)', fill: 'forwards' }
+      );
       const t0 = performance.now();
-      const step = (now) => {
+      const follow = (now) => {
+        if (!animating) return;
         const p = Math.min((now - t0) / DURATION, 1);
-        apply(from + delta * easeInOutCubic(p));
-        if (p < 1) {
-          requestAnimationFrame(step);
-        } else {
-          apply(dest);
-          animating = false;
-          landedAt = performance.now();
-          landed();
-        }
+        quickSync(from + delta * easeInOutCubic(p));
+        if (p < 1) requestAnimationFrame(follow);
+      };
+      requestAnimationFrame(follow);
+      anim.onfinish = () => {
+        apply(dest);
+        anim.cancel();
+        animating = false;
+        landedAt = performance.now();
+        landed();
         sync();
       };
-      requestAnimationFrame(step);
     };
+
+    /* tone of the panel at page offset y, from cached geometry */
+    let geo = [];
+    const cacheGeo = () => {
+      const railR = railEl ? railEl.getBoundingClientRect() : null;
+      geo = panels.map((p) => ({
+        top: p.offsetTop, bottom: p.offsetTop + p.offsetHeight,
+        tone: p.classList.contains('hero') ? 'hero' : p.classList.contains('on-dark') ? 'dark' : 'light',
+        id: p.id
+      }));
+      geo.railMid = railR ? (railR.top + railR.bottom) / 2 : window.innerHeight / 2;
+    };
+    const toneAtY = (y) => { const g = geo.find((x) => x.top <= y && x.bottom > y); return g ? g.tone : 'light'; };
+    const quickSync = (y) => {
+      const t = toneAtY(y + 30), r = toneAtY(y + geo.railMid);
+      if (document.body.dataset.tone !== t) document.body.dataset.tone = t;
+      if (document.body.dataset.railTone !== r) document.body.dataset.railTone = r;
+      const mid = y + window.innerHeight / 2;
+      const on = geo.find((x) => x.top <= mid && x.bottom > mid);
+      railLinksPaged.forEach((l) => {
+        const active = !!on && l.getAttribute('href') === '#' + on.id;
+        if (l.classList.contains('is-active') !== active) l.classList.toggle('is-active', active);
+      });
+    };
+    const railLinksPaged = [...document.querySelectorAll('.rail__link')];
 
     const advance = (dir) => {
       if (animating || performance.now() - landedAt < EDGE_HOLD) return;
@@ -461,6 +498,15 @@
       }
     });
   }
+
+  /* ---- Project band: decode its screens ahead of time ----
+     Otherwise the phone decodes them in the first frames of the glide into
+     "Unsere Projekte", which is exactly when a dropped frame shows. */
+  window.addEventListener('load', () => {
+    const imgs = [...document.querySelectorAll('.marquee img')];
+    const go = () => imgs.forEach((img) => img.decode && img.decode().catch(() => {}));
+    'requestIdleCallback' in window ? requestIdleCallback(go, { timeout: 1500 }) : setTimeout(go, 300);
+  });
 
   /* ---- Thank-you: back to an empty form ---- */
   const again = document.getElementById('thanks-again');
