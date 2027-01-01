@@ -261,3 +261,10 @@ Die Sektion `#haltung` nach dem Hero zeigt eine Remotion-Animation: Begriffe rol
 - Begriffe ändern: Liste `TERMS` in `Reel.tsx` (die Schleife passt sich an)
 - Ohne JavaScript bzw. bis das Skript geladen ist, steht der Text statisch da
 - Remotion-Lizenz: für Einzelpersonen und Firmen bis 3 Mitarbeitende kostenlos
+
+## Statistik (Umami Cloud) und Google Search Console
+
+- Umami-Skript im `<head>` aller Seiten (auch im Generator `tools/build_pages.py`): ohne Cookies, zählt nur auf
+  `akiistudio.de` (`data-domains`), respektiert „Do Not Track“. Auswertung unter cloud.umami.is.
+- Google Search Console: Verifizierung per DNS-TXT-Eintrag bei Namecheap (kein Code auf der Seite nötig),
+  Sitemap `https://akiistudio.de/sitemap.xml` einreichen.
