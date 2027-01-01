@@ -892,9 +892,6 @@ body.menu-open { overflow: hidden; }
 .r {
   opacity: 0;
   transform: translate3d(0, 44px, 0);
-  /* a permanent layer: creating and dropping it around each rise made
-     iPhones redraw the text right after it arrived (it looked reloaded) */
-  will-change: opacity, transform;
   transition: opacity .5s ease, transform .5s ease,
               padding .6s var(--ease), background-color .6s var(--ease);
 }

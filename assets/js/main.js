@@ -243,9 +243,7 @@
     };
     const firstStop = (panelIndex) => stops.findIndex((st) => st.panel === panelIndex);
 
-    let lastAnim = null;
     const apply = (y) => {
-      if (lastAnim && !animating) { lastAnim.cancel(); lastAnim = null; }
       current = y;
       stage.style.transform = 'translate3d(0,' + -y + 'px,0)';
     };
@@ -260,37 +258,26 @@
       if (!delta) return;
 
       animating = true;
-      /* The glide runs as a compositor animation: the phone's GPU moves the
-         stage on its own, so work on the main thread (the reel, image
-         decoding, reveals) can no longer make it stutter. Alongside it a
-         light loop only does arithmetic to keep logo, burger and rail in
-         the right colour; it reads no layout. */
-      const anim = stage.animate(
-        [{ transform: 'translate3d(0,' + -from + 'px,0)' },
-         { transform: 'translate3d(0,' + -dest + 'px,0)' }],
-        { duration: DURATION, easing: 'cubic-bezier(0.65, 0, 0.35, 1)', fill: 'forwards' }
-      );
+      /* One transform per frame, nothing else: colours of logo, burger and
+         rail follow by arithmetic from cached geometry (no layout reads),
+         so the phone has the whole frame for the move itself. */
       const t0 = performance.now();
-      const follow = (now) => {
-        if (!animating) return;
+      const step = (now) => {
         const p = Math.min((now - t0) / DURATION, 1);
-        quickSync(from + delta * easeInOutCubic(p));
-        if (p < 1) requestAnimationFrame(follow);
+        const y = from + delta * easeInOutCubic(p);
+        apply(y);
+        quickSync(y);
+        if (p < 1) {
+          requestAnimationFrame(step);
+        } else {
+          apply(dest);
+          animating = false;
+          landedAt = performance.now();
+          landed();
+          sync();
+        }
       };
-      requestAnimationFrame(follow);
-      if (lastAnim) lastAnim.cancel();
-      lastAnim = anim;
-      anim.onfinish = () => {
-        /* the finished animation stays in place (fill: forwards) until the
-           next glide: swapping it for a plain transform made iPhones redraw
-           the whole page once more right after landing */
-        current = dest;
-        stage.style.transform = 'translate3d(0,' + -dest + 'px,0)';
-        animating = false;
-        landedAt = performance.now();
-        landed();
-        sync();
-      };
+      requestAnimationFrame(step);
     };
 
     /* tone of the panel at page offset y, from cached geometry */
