@@ -1253,7 +1253,9 @@ a.mosaic__tile.r.is-in:hover img { transform: scale(1.04); transition: transform
 .pg .legal > *:not(.is-in) {
   opacity: 0; transform: translate3d(0, 40px, 0);
 }
-.rv { opacity: 0; transform: translate3d(0, 40px, 0); will-change: opacity, transform; backface-visibility: hidden; }
+/* no permanent layer: dozens of big tiles each holding one made iPhones drop
+   and redraw them while scrolling */
+.rv { opacity: 0; transform: translate3d(0, 40px, 0); }
 .rv.is-in {
   opacity: 1; transform: translate3d(0, 0, 0);
   transition: opacity .9s cubic-bezier(0.25, 0.1, 0.25, 1) var(--rd, 0s), transform 1.2s cubic-bezier(0.16, 1, 0.3, 1) var(--rd, 0s);

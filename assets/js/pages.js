@@ -41,6 +41,22 @@
     items.forEach((el) => el.classList.add('is-in'));
   } else {
     items.forEach((el) => el.classList.add('rv'));
+
+    /* Pictures are fetched and decoded one screen ahead, so a tile never
+       rises empty and has its picture pop in afterwards. */
+    const ready = new Map();   // element -> promise that its images are decoded
+    const prep = (el) => {
+      if (ready.has(el)) return ready.get(el);
+      const imgs = [...el.querySelectorAll('img')];
+      imgs.forEach((img) => { if (img.loading === 'lazy') img.loading = 'eager'; });
+      const pr = Promise.all(imgs.map((img) => (img.decode ? img.decode() : Promise.resolve()).catch(() => {})));
+      ready.set(el, pr);
+      return pr;
+    };
+    const ahead = new IntersectionObserver((entries) => entries.forEach((en) => {
+      if (en.isIntersecting) { prep(en.target); ahead.unobserve(en.target); }
+    }), { rootMargin: '0px 0px 100% 0px' });
+
     const io = new IntersectionObserver((entries) => {
       const now = entries
         .filter((en) => en.isIntersecting || en.boundingClientRect.bottom < 0)
@@ -50,13 +66,15 @@
         const el = en.target;
         io.unobserve(el);
         el.style.setProperty('--rd', (Math.min(k, 8) * 0.09).toFixed(2) + 's');
-        el.classList.add('is-in');
+        // rise once the picture is ready (at most 700 ms of waiting)
+        const go = () => { if (!el.classList.contains('is-in')) el.classList.add('is-in'); };
+        Promise.race([prep(el), new Promise((r) => setTimeout(r, 700))]).then(() => requestAnimationFrame(go));
         // marks the rise as over (hover effects may take over); the layer stays
         setTimeout(() => el.classList.add('rv-done'), 1500 + Math.min(k, 8) * 90);
       });
     }, { rootMargin: '0px 0px -10% 0px', threshold: 0 });
     // let the hidden state paint first, so what is already on screen also rises
-    requestAnimationFrame(() => requestAnimationFrame(() => items.forEach((el) => io.observe(el))));
+    requestAnimationFrame(() => requestAnimationFrame(() => items.forEach((el) => { ahead.observe(el); io.observe(el); })));
   }
 
   /* ---- Hero photo: the frame stays put, the picture zooms in a little ----
