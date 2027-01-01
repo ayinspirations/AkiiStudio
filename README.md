@@ -243,3 +243,15 @@ Die vier Leistungsseiten zeigen im Kopfbereich animierte Produkt-Szenen statt Pl
 - Neu bauen nach Änderungen: `cd stageshow && npm install && npm run build`
 - Einbindung: `<div data-stageshow="webdesign">` (bzw. `seo-geo`, `digitale-loesungen`, `apps-saas`) – erzeugt durch `tools/build_pages.py`
 - Prüfprotokoll: `stageshow/REHEARSAL.md`
+
+## Haltung: Slot-Walze (Remotion)
+
+Die Sektion `#haltung` nach dem Hero zeigt eine Remotion-Animation: Begriffe rollen wie auf einer Spielautomaten-Walze
+(Gutes Design · Zuhören · Verstehen · Maßgeschneidert · Wirkung).
+
+- Quelle: `motion/src/Reel.tsx` (Komposition), `motion/src/main.tsx` (Einbindung per `@remotion/player`)
+- Bundle (wird committet): `assets/motion/haltung.js` – nur auf der Startseite
+- Neu bauen: `cd motion && npm install && npm run build`
+- Begriffe ändern: Liste `TERMS` in `Reel.tsx` (die Schleife passt sich an)
+- Ohne JavaScript bzw. bis das Skript geladen ist, steht der Text statisch da
+- Remotion-Lizenz: für Einzelpersonen und Firmen bis 3 Mitarbeitende kostenlos
